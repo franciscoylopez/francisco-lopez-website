@@ -263,6 +263,7 @@
 - D219 · El cierre de sección pierde el «Siguiente»: enlazaba a lo que ya estaba a la vista
 - D220 · El sistema de líneas sube a regla y a sección: el Design System seguía publicando el filete viejo
 - D221 · El punto de la firma deja de caer y se registra: el único gesto que llegaba desde fuera de su sitio
+- D222 · Una experiencia puede estar «en preparación»: tarjeta en el índice sin página, sin bullets
 <!-- FIN ÍNDICE -->
 
 ## D1 (superado en V2+) · El diseño se traduce, no se copia — 2026-07-24
@@ -14240,3 +14241,37 @@ preview.
 
 **Verificado:** el censo, con dos animaciones más (15 → 17): 28 corridas, 394 pares y 330 contornos, cero bajo AAA y cero bajo el 3:1, metro validado en las 28. `LAST_A11Y_REVIEW` NO se mueve: le faltan las dos pasadas manuales (D38). Queda para Francisco `/review-animations`,
 que solo puede lanzar él.
+
+## D222 · Una experiencia puede estar «en preparación»: tarjeta en el índice sin página, sin bullets — 2026-12-06
+
+**Decisión.** `content/experiences.ts` admite un campo `enPreparacion` para la experiencia que tendrá
+deep-dive y todavía no lo tiene, porque aún no hay historia que contar. Hoy es **Qida** (AI Product
+Builder desde dic 2026), y es el **tercer motivo de `slug: null`**, junto al de alcance (Marketing &
+Growth) y al de contenido (PICKASO). Es el único que caduca: el día que haya caso, se quita el campo y
+se le da slug.
+
+**Qué hace el campo:**
+
+- **El índice de `/trayectoria` le da tarjeta.** No enlaza: fondo `muted`, sin flecha, sin contorno
+  de control y con la etiqueta «Próximamente» (`Badge` morada, `kind="label"`) **visible bajo el
+  titular**. Las cifras de la apertura la cuentan (experiencias y sectores), y el lead y la meta dicen
+  «seis».
+- **`check:experiencias` le admite cero bullets.** Inventarse hechos para pasar el guardián sería
+  peor que el hueco. El CV la pinta con rol, periodo y sector y sin viñetas.
+
+**La excepción que escribe, y por qué no contradice la regla.** El índice sostenía que «una tarjeta que
+no lleva a ningún sitio se lee como un enlace roto», y por eso listaba solo las de página. La regla se
+mantiene para todo lo demás. Aquí la paga la **forma**: sin la flecha y el contorno del control, y con
+un rótulo de estado, la tarjeta no promete un clic.
+
+**Etiqueta y no tooltip.** Francisco pidió un tooltip al pasar el cursor. Se cambió por la etiqueta
+visible porque un tooltip sobre algo que no se pulsa **no existe en táctil ni con teclado**. Primero
+fue junto al periodo, pero partía «Dic 2026 - Actualidad» en dos líneas. Luego encima del titular, y
+Francisco la bajó debajo para que las seis tarjetas abran igual: rótulo, logo y titular.
+
+### De paso: `check:deuda` decodifica la ruta de SARIF
+
+El CLI de Qlty, que la action instala en su última versión, empezó a escapar los corchetes:
+`app/[lang]/…` llegó como `app/%5Blang%5D/…`. El trinquete vio dos hallazgos desaparecer y dos nacer
+con la misma magnitud, y habría tumbado cualquier PR. La clave tiene que ser la ruta, no su
+codificación.

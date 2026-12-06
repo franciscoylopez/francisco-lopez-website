@@ -111,6 +111,7 @@
 - [El `method-review` XIV: tres techos llenos a la vez, y un cambio de contrato sin barrido — 2026-09-17](#el-method-review-xiv-tres-techos-llenos-a-la-vez-y-un-cambio-de-contrato-sin-barrido--2026-09-17)
 - [Foto nueva del Hero, y es un plano más cercano a propósito — 2026-10-12](#foto-nueva-del-hero-y-es-un-plano-más-cercano-a-propósito--2026-10-12)
 - [Las aperturas dibujan su tema y se construyen al cargar — 2026-10-13](#las-aperturas-dibujan-su-tema-y-se-construyen-al-cargar--2026-10-13)
+- [Cambio de trabajo: Qida, y la web lo cuenta antes de tener caso — 2026-12-06](#cambio-de-trabajo-qida-y-la-web-lo-cuenta-antes-de-tener-caso--2026-12-06)
 <!-- FIN ÍNDICE -->
 
 ## 1. Resumen ejecutivo
@@ -4774,3 +4775,20 @@ los dos casos se admite porque la línea no lleva el dato. El porqué, en `BRAND
 
 Salió en un solo PR con las cuatro aperturas, sin pasar `/review-animations` sobre él: Francisco pidió
 subirlo con los gates en verde.
+
+---
+
+## Cambio de trabajo: Qida, y la web lo cuenta antes de tener caso — 2026-12-06
+
+**Qué pasó.** Francisco empieza el 2026-12-07 en **Qida** como **AI Product Builder** (cuidado a
+domicilio de personas en situación de dependencia; en LinkedIn, «SaaS · B2C · CareTech»). Emendu se
+cierra en noviembre de 2026.
+
+**Cómo entra en la web.** Qida encabeza Producto en la home con una frase de intención, no de logros,
+y entra en el CV sin bullets: se escriben cuando haya proyectos. En `/trayectoria` tiene tarjeta y no
+página, con «Generando impacto social a través de la IA» y la etiqueta «Próximamente» (D222).
+
+**Lo que se decidió NO cambiar.** El titular «Senior Product Manager · SaaS B2B & B2C» se mantiene en
+el sitio, el CV y el JSON-LD, por decisión de Francisco («de momento»). Queda abierto, sin tarea, si el
+objetivo del §1 del PRD («facilitar el cambio de trabajo») sigue siendo el del sitio ahora que ese
+cambio se ha producido.
