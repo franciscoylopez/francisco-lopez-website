@@ -5,6 +5,7 @@
  * Está aparte de `bullets.ts` porque son dos preguntas distintas: aquí, que no
  * falte nada; allí, que las tres longitudes se correspondan entre sí.
  */
+import { EXPERIENCES } from "../../content/experiences";
 import type { Company } from "../../content/experience-copy/types";
 import { locales, type Locale } from "../../lib/i18n/config";
 import type { CopyDeExperiencia, PorIdioma } from "./tipos";
@@ -23,7 +24,13 @@ function revisaUnIdioma(
       `[${company}/${lang}] la frase de Trayectoria (\`short\`) está vacía.`,
     );
   }
-  if (copy.bullets.length === 0) {
+  // Cero bullets solo vale para una experiencia EN PREPARACIÓN (`enPreparacion`
+  // en el registro): la que acaba de empezar no tiene aún hechos que contar, y
+  // inventárselos para pasar el guardián sería peor que el hueco (Qida, 2026-12).
+  const enPreparacion = EXPERIENCES.some(
+    (e) => e.company === company && "enPreparacion" in e && e.enPreparacion,
+  );
+  if (copy.bullets.length === 0 && !enPreparacion) {
     problemas.push(`[${company}/${lang}] no tiene ningún bullet.`);
   }
   // Los hechos que se pintan en más de una superficie (P48.55). `sector` puede

@@ -2,7 +2,7 @@
 canonical: https://franciscolopez.es/trayectoria
 lang: es
 title: Mi Trayectoria
-description: "Cinco experiencias de producto contadas por dentro: el contexto que había, las decisiones que tomé y lo que salió. Emendu, KUOTIP, INDYA, Freepik y TheTool."
+description: "Seis experiencias de producto contadas por dentro: el contexto que había, las decisiones que tomé y lo que salió. Qida, Emendu, KUOTIP, INDYA, Freepik y TheTool."
 last-updated: 2026-08-18
 ---
 
@@ -13,11 +13,11 @@ Experiencia
 
 # Mi Trayectoria
 
-Un CV cabe en dos páginas porque deja fuera lo que de verdad se juzga: no lo que hiciste, sino por qué decidiste eso y no otra cosa. Estas cinco lo cuentan entero, con lo que salió y con lo que no.
+Un CV cabe en dos páginas porque deja fuera lo que de verdad se juzga: no lo que hiciste, sino por qué decidiste eso y no otra cosa. Estas seis lo cuentan entero, con lo que salió y con lo que no (la más reciente, en cuanto haya algo que contar).
 
-5
+6
 
-Casos con página
+Experiencias
 
 10
 
@@ -27,7 +27,7 @@ Años de producto
 
 Exit
 
-5
+6
 
 Sectores
 
@@ -35,7 +35,14 @@ Sectores
 
 Todas siguen el mismo orden: contexto, decisiones, cifras acotadas y aprendizajes. Cada una se lee suelta, en el orden que quieras.
 
-- [Emendu · SaaS B2B · IT Management · De vender dispositivos a un SaaS con canal propio · Product Manager · Feb 2025 (2025-02) - Actualidad](https://franciscolopez.es/trayectoria/emendu)
+- Qida · SaaS B2C · CareTech
+  
+  ## Generando impacto social a través de la IA
+  
+  Próximamente
+  
+  AI Product Builder · Dic 2026 (2026-12) - Actualidad
+- [Emendu · SaaS B2B · IT Management · De vender dispositivos a un SaaS con canal propio · Product Manager · Feb 2025 (2025-02) - Nov 2026 (2026-11)](https://franciscolopez.es/trayectoria/emendu)
 - [KUOTIP · SaaS B2B2C · Customer Reviews · La oportunidad perdida de cambiar una industria · Cofounder & Product · Feb 2024 (2024-02) - Dic 2024 (2024-12)](https://franciscolopez.es/trayectoria/kuotip)
 - [INDYA · SaaS B2C · Health tech · Cambiando la nutrición deportiva desde producto · Product Lead · Ene 2022 (2022-01) - Dic 2023 (2023-12)](https://franciscolopez.es/trayectoria/indya)
 - [Freepik · SaaS B2C · UGC · Gran empresa, mal momento · Product Manager · Oct 2021 (2021-10) - Dic 2021 (2021-12)](https://franciscolopez.es/trayectoria/freepik)

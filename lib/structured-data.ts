@@ -282,7 +282,7 @@ export function profilePageLd({
             name: copyOf(lang, e.company).role,
           },
         })),
-        worksFor: { "@type": "Organization", name: "Emendu" },
+        worksFor: { "@type": "Organization", name: "Qida" },
         address: {
           "@type": "PostalAddress",
           addressLocality: "Valencia",

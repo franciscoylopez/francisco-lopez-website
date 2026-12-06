@@ -131,7 +131,14 @@ function medir(): Hallazgo[] {
   };
   return (doc.runs[0]?.results ?? []).map((r) => ({
     regla: r.ruleId,
-    archivo: r.locations?.[0]?.physicalLocation?.artifactLocation?.uri ?? "?",
+    // DECODIFICADA: la `uri` de SARIF es una URI, y el CLI de Qlty (que la
+    // action instala en su última versión) empezó a escaparla en dic 2026:
+    // `app/[lang]/…` llegó como `app/%5Blang%5D/…`, y el sello, escrito con la
+    // versión anterior, vio dos hallazgos desaparecer y dos nacer con la misma
+    // magnitud. La clave tiene que ser la ruta, no su codificación.
+    archivo: decodeURIComponent(
+      r.locations?.[0]?.physicalLocation?.artifactLocation?.uri ?? "?",
+    ),
     magnitud: Number(MAGNITUD.exec(r.message?.text ?? "")?.[1] ?? NaN) || null,
   }));
 }

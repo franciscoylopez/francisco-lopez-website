@@ -68,6 +68,15 @@ export interface Experience {
    * Se omite donde no aplica, que es en las siete restantes.
    */
   exit?: boolean;
+  /**
+   * La experiencia tendrá página y todavía no la tiene porque aún no hay
+   * historia que contar (es la actual y acaba de empezar). El índice de
+   * `/trayectoria` le da una tarjeta que NO enlaza, con fondo `muted` y la
+   * etiqueta «Próximamente», y las cifras de su apertura la cuentan. Es el
+   * tercer motivo de `slug: null`, junto a los dos de arriba, y el único
+   * temporal: el día que tenga caso, se quita este campo y se le da slug.
+   */
+  enPreparacion?: boolean;
 }
 
 // `as const satisfies` y no `: Experience[]`: la anotación clásica borraba los
@@ -78,11 +87,19 @@ export interface Experience {
 // una capa más arriba.
 export const EXPERIENCES = [
   {
+    company: "Qida",
+    slug: null,
+    logo: "companies/qida",
+    desde: "2026-12",
+    hasta: null,
+    enPreparacion: true,
+  },
+  {
     company: "Emendu",
     slug: "emendu",
     logo: "companies/emendu",
     desde: "2025-02",
-    hasta: null,
+    hasta: "2026-11",
   },
   {
     company: "KUOTIP",

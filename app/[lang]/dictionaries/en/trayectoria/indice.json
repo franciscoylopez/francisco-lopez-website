@@ -1,12 +1,12 @@
 {
   "meta": {
     "title": "Experience · Francisco López",
-    "description": "Five product experiences told from the inside: the context I found, the decisions I made and how they turned out. Emendu, KUOTIP, INDYA, Freepik and TheTool."
+    "description": "Six product experiences told from the inside: the context I found, the decisions I made and how they turned out. Qida, Emendu, KUOTIP, INDYA, Freepik and TheTool."
   },
   "eyebrow": "Career",
   "title": "My Experience",
-  "lead": "A CV fits on two pages because it leaves out what actually gets judged: not what you did, but why you chose that and not something else. These five tell the whole thing, including what did not work.",
-  "statCasos": "Cases with a page",
+  "lead": "A CV fits on two pages because it leaves out what actually gets judged: not what you did, but why you chose that and not something else. These six tell the whole thing, including what did not work (the latest one, as soon as there is something to tell).",
+  "statCasos": "Experiences",
   "statAnios": "Years in product",
   "statExit": "Exit",
   "statSectores": "Sectors",
@@ -15,5 +15,9 @@
     "note": "They all follow the same order: context, decisions, figures with their window stated, and takeaways. Each one reads on its own, in whatever order you like."
   },
   "cta": "Download CV",
-  "ctaNota": "The rest of my career (agency work and Marketing & Growth) is in the Experience section of the home page and in the CV."
+  "ctaNota": "The rest of my career (agency work and Marketing & Growth) is in the Experience section of the home page and in the CV.",
+  "enPreparacion": {
+    "claim": "Creating social impact through AI",
+    "badge": "Coming soon"
+  }
 }

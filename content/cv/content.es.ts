@@ -67,6 +67,9 @@ export const content: CvContent = {
   // Experiencia: `company` une con el diccionario (de ahí salen rol y periodo).
   experience: [
     {
+      company: "Qida",
+    },
+    {
       company: "Emendu",
     },
     {
