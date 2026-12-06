@@ -472,16 +472,16 @@ export function TrayectoriaIndice({
                         </p>
                         {exp.logo ? <BrandLogoBox name={exp.logo} /> : null}
                       </div>
-                      <Badge
-                        tone="purple"
-                        kind="label"
-                        className="mb-3 self-start"
-                      >
-                        {dict.enPreparacion.badge}
-                      </Badge>
                       <h2 className={titleVariants({ size: "card" })}>
                         {dict.enPreparacion.claim}
                       </h2>
+                      <Badge
+                        tone="purple"
+                        kind="label"
+                        className="mt-3 self-start"
+                      >
+                        {dict.enPreparacion.badge}
+                      </Badge>
                       <p className="text-muted-foreground mt-auto pt-[1.4rem] text-[0.9rem] [font-variant-numeric:tabular-nums]">
                         {role} · <Periodo lang={lang} company={exp.company} />
                       </p>
