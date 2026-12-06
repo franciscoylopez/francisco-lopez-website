@@ -20,7 +20,7 @@ Product Manager
 
 Periodo
 
-Feb 2025 (2025-02) - Actualidad
+Feb 2025 (2025-02) - Nov 2026 (2026-11)
 
 Sector
 

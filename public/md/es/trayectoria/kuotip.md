@@ -85,4 +85,4 @@ Así que fuimos fieles a lo que habíamos acordado y tomamos rumbo a otros proye
 
 Seguir leyendo
 
-[Experiencia anterior · INDYA · Product Lead · Ene 2022 - Dic 2023](https://franciscolopez.es/trayectoria/indya) · [Experiencia siguiente · Emendu · Product Manager · Feb 2025 - Actualidad](https://franciscolopez.es/trayectoria/emendu)
+[Experiencia anterior · INDYA · Product Lead · Ene 2022 - Dic 2023](https://franciscolopez.es/trayectoria/indya) · [Experiencia siguiente · Emendu · Product Manager · Feb 2025 - Nov 2026](https://franciscolopez.es/trayectoria/emendu)

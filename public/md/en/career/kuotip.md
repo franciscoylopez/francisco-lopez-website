@@ -85,4 +85,4 @@ So we stayed true to what we had agreed and moved on to other projects.
 
 Keep reading
 
-[Previous role · INDYA · Product Lead · Jan 2022 - Dec 2023](https://franciscolopez.es/en/career/indya) · [Next role · Emendu · Product Manager · Feb 2025 - Present](https://franciscolopez.es/en/career/emendu)
+[Previous role · INDYA · Product Lead · Jan 2022 - Dec 2023](https://franciscolopez.es/en/career/indya) · [Next role · Emendu · Product Manager · Feb 2025 - Nov 2026](https://franciscolopez.es/en/career/emendu)

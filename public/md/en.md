@@ -120,7 +120,15 @@ Ten years leading product in B2B and B2C SaaS, from founder with an exit to Prod
 
 [Download CV](https://franciscolopez.es/cv/francisco-lopez-cv-en.pdf)
 
-Feb 2025 (2025-02) - Present
+Dec 2026 (2026-12) - Present
+
+AI Product Builder
+
+Qida
+
+Joining to build product with applied AI and multiply Qida's social impact on the care of people in situations of dependency.
+
+Feb 2025 (2025-02) - Nov 2026 (2026-11)
 
 [Product Manager](https://franciscolopez.es/en/career/emendu)
 
