@@ -17,10 +17,6 @@ cuenta —rol, periodo, sector, reporting, la frase de la home y los bullets— 
 en `content/experience-copy/`** (D57/D58). El CV no autora casi nada: decide **a
 qué experiencias da papel** y aporta lo que es suyo (summary, hitos, skills).
 
-> **Si vienes de una versión anterior de esta skill, lo que más ha cambiado:** los
-> bullets del CV **ya no están en `content/cv/`** y **tocar uno cambia también la
-> web**. Ver §0.
-
 ---
 
 ## 0 · Lo que hay que entender antes de editar nada
@@ -170,10 +166,6 @@ existen** en `public/cv/`.
 2. **Commit en rama corta** (D12) → `push` → **PR**.
 3. **QA**: `npm run typecheck`, `npm run lint`, `npm run check:experiencias`,
    **`npm run check:cv`**, **`npm run check:raya`** y `npm run build`.
-   *(`check:raya` entra en esta lista el 2026-08-19: desde que el guardián recorre las
-   fuentes en vez de listar ficheros, `content/cv/` está bajo su vigilancia — y el fallo
-   que lo destapó fue justo ahí, «Experiencia previa — Marketing & Growth» donde la web
-   ya decía `·`. Tocar copy del CV puede tumbar este check.)*
 4. **Publicar** = mergear a `main` y desplegar (D16). Es producción: **confírmalo
    con Francisco antes de mergear.** Tras el deploy, verifica que `/` sirve `-es` y
    `/en` sirve `-en`, y etiqueta `vX.Y.Z`.
