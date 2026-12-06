@@ -56,6 +56,9 @@ export const content: CvContent = {
 
   experience: [
     {
+      company: "Qida",
+    },
+    {
       company: "Emendu",
     },
     {

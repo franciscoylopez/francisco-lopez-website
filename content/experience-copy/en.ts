@@ -9,9 +9,17 @@
 import type { ExperienceCopyMap } from "./types";
 
 export const copy: ExperienceCopyMap = {
+  Qida: {
+    role: "AI Product Builder",
+    period: "Dec 2026 - Present",
+    sector: "B2C SaaS · CareTech",
+    short:
+      "Joining to build product with applied AI and multiply Qida's social impact on the care of people in situations of dependency.",
+    bullets: [],
+  },
   Emendu: {
     role: "Product Manager",
-    period: "Feb 2025 - Present",
+    period: "Feb 2025 - Nov 2026",
     sector: "B2B SaaS · IT Management",
     reporting: {
       deep: "Member of the leadership team",

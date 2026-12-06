@@ -13,7 +13,7 @@ import { PageCloser, type CloserItem } from "@/components/ui/page-closer";
 // EL ORDEN LO PONE `EXPERIENCES`, que ya está en orden cronológico descendente y
 // es la fuente de la que beben Trayectoria, los logos y los slugs (D44). Así que
 // «anterior» es el siguiente del array (más antiguo) y «siguiente» el previo (más
-// reciente): Emendu, que es la actual, solo tiene anterior. Ninguna de las dos
+// reciente): Emendu, la más reciente con página, solo tiene anterior. Ninguna de las dos
 // direcciones se escribe en ningún sitio.
 //
 // Y EL COPY DE CADA TARJETA NO SE DUPLICA. El rol y el periodo salen del REGISTRO

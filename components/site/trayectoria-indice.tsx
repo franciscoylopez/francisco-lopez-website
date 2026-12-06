@@ -8,12 +8,13 @@ import type {
 import { EXPERIENCES, type ExperienceSlug } from "@/content/experiences";
 import { factsOf } from "@/content/experience-copy";
 import { actionVariants } from "@/components/ui/action";
+import { Badge } from "@/components/ui/badge";
 import {
   dataLabelVariants,
   eyebrowVariants,
   titleVariants,
 } from "@/components/ui/heading";
-import { SECTION, WRAP } from "@/components/ui/layout";
+import { CARD, SECTION, WRAP } from "@/components/ui/layout";
 import {
   BarrasConstruidas,
   LineaEscrita,
@@ -56,6 +57,18 @@ import { Marcas } from "@/components/ui/marcas";
 /** Las que tienen página, en el orden canónico del registro. */
 const CON_PAGINA = EXPERIENCES.filter((e) => e.slug !== null);
 
+/**
+ * Las que tienen tarjeta: las de página MÁS las que la tendrán y aún no
+ * (`enPreparacion`, hoy Qida). Mismo orden canónico. La excepción a «una
+ * tarjeta que no lleva a ningún sitio se lee como un enlace roto» (pie de la
+ * rejilla) es deliberada y se paga con la forma: fondo `muted`, sin flecha, sin
+ * contorno de control y con la etiqueta «Próximamente» siempre visible, no un
+ * tooltip, que en táctil y con teclado no existe (Francisco, 2026-12-06).
+ */
+const CON_TARJETA = EXPERIENCES.filter(
+  (e) => e.slug !== null || ("enPreparacion" in e && e.enPreparacion),
+);
+
 // LA FILA DE CIFRAS NO SE TECLEA: se DERIVA de `content/experiences.ts`, que es
 // la misma disciplina que D38 impuso a lo que el sitio publica sobre su propio
 // sistema. Cuando se añada una sexta experiencia con página, las cuatro cifras
@@ -64,8 +77,8 @@ const CON_PAGINA = EXPERIENCES.filter((e) => e.slug !== null);
 // El diccionario se queda SOLO con las etiquetas, igual que en las tres
 // hermanas: la cifra y su rótulo no pueden divergir porque no viven juntos.
 
-/** Cuántos casos tienen página propia. */
-const CASOS = CON_PAGINA.length;
+/** Cuántas experiencias lista el índice, con página o en preparación. */
+const CASOS = CON_TARJETA.length;
 
 /**
  * Cuántos terminaron en exit. Campo del dato, no una cadena de copy.
@@ -98,7 +111,7 @@ const ANIOS = new Date().getFullYear() - DESDE;
  * locale.
  */
 const sectoresDe = (lang: Locale) =>
-  new Set(CON_PAGINA.map((e) => factsOf(lang, e.company).sector)).size;
+  new Set(CON_TARJETA.map((e) => factsOf(lang, e.company).sector)).size;
 
 // ═══════════════════ LA COMPOSICIÓN DEL HERO ═══════════════════
 //
@@ -442,9 +455,41 @@ export function TrayectoriaIndice({
             data-reveal
             className="m-0 grid list-none gap-[var(--gutter)] p-0 md:grid-cols-2 lg:grid-cols-3"
           >
-            {CON_PAGINA.map((exp) => {
-              const slug = exp.slug as ExperienceSlug;
+            {CON_TARJETA.map((exp) => {
               const { role, sector } = factsOf(lang, exp.company);
+              if (exp.slug === null) {
+                return (
+                  <li key={exp.company} className="m-0">
+                    <div
+                      className={cn(
+                        CARD,
+                        "bg-muted flex h-full flex-col p-[1.4rem]",
+                      )}
+                    >
+                      <div className="mb-[1.1rem] flex items-start justify-between gap-3">
+                        <p className={dataLabelVariants()}>
+                          <Marcas>{exp.company}</Marcas> · {sector}
+                        </p>
+                        {exp.logo ? <BrandLogoBox name={exp.logo} /> : null}
+                      </div>
+                      <Badge
+                        tone="purple"
+                        kind="label"
+                        className="mb-3 self-start"
+                      >
+                        {dict.enPreparacion.badge}
+                      </Badge>
+                      <h2 className={titleVariants({ size: "card" })}>
+                        {dict.enPreparacion.claim}
+                      </h2>
+                      <p className="text-muted-foreground mt-auto pt-[1.4rem] text-[0.9rem] [font-variant-numeric:tabular-nums]">
+                        {role} · <Periodo lang={lang} company={exp.company} />
+                      </p>
+                    </div>
+                  </li>
+                );
+              }
+              const slug = exp.slug as ExperienceSlug;
               return (
                 <li key={slug} className="m-0">
                   <a href={hrefDe(slug)} className={TARJETA}>

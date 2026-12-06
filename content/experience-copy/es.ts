@@ -12,9 +12,19 @@
 import type { ExperienceCopyMap } from "./types";
 
 export const copy: ExperienceCopyMap = {
+  // Sin bullets a propósito: acaba de empezar (dic 2026) y se escriben cuando
+  // haya proyectos. Sin `reporting` por lo mismo.
+  Qida: {
+    role: "AI Product Builder",
+    period: "Dic 2026 - Actualidad",
+    sector: "SaaS B2C · CareTech",
+    short:
+      "Me incorporo para construir producto con IA aplicada y multiplicar el impacto social de Qida en el cuidado de personas en situación de dependencia.",
+    bullets: [],
+  },
   Emendu: {
     role: "Product Manager",
-    period: "Feb 2025 - Actualidad",
+    period: "Feb 2025 - Nov 2026",
     sector: "SaaS B2B · IT Management",
     reporting: {
       deep: "Miembro del equipo de liderazgo",
