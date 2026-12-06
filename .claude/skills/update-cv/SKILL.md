@@ -17,10 +17,6 @@ cuenta —rol, periodo, sector, reporting, la frase de la home y los bullets— 
 en `content/experience-copy/`** (D57/D58). El CV no autora casi nada: decide **a
 qué experiencias da papel** y aporta lo que es suyo (summary, hitos, skills).
 
-> **Si vienes de una versión anterior de esta skill, lo que más ha cambiado:** los
-> bullets del CV **ya no están en `content/cv/`** y **tocar uno cambia también la
-> web**. Ver §0.
-
 ---
 
 ## 0 · Lo que hay que entender antes de editar nada
@@ -51,6 +47,7 @@ al deep-dive, y al revés.
 | Cambio | Editar | Notas |
 |---|---|---|
 | **Nuevo trabajo / cambio de rol, empresa o fechas** | **CUATRO sitios**: `content/experience-copy/{es,en}.ts` (rol, periodo, sector, reporting, `short`, bullets) · `content/experiences.ts` → `EXPERIENCES` (logo y slug) · `content/cv/content.{es,en}.ts` → `experience` (**solo `company`**: a qué experiencias da papel el CV y en qué orden) · `app/[lang]/dictionaries/{es,en}/home.json` → `trayectoria` (**solo `company`**: qué filas salen en la home y en qué grupo) | El rol y el periodo **NO se escriben** ni en el CV ni en el diccionario: salen del registro. Si olvidas `content/experiences.ts`, `npm run build` **FALLA** — `experienceOf()` lanza a propósito (D44). |
+| **Trabajo nuevo sin historia todavía** | Lo de la fila anterior, con `slug: null`, `enPreparacion: true` en `content/experiences.ts` y `bullets: []` | El guardián admite cero bullets solo así, y el índice de `/trayectoria` le da una tarjeta «Próximamente» que no enlaza (D222). Cuando haya caso: `deep-dive-page`. |
 | **Retocar un bullet o una métrica** | `content/experience-copy/{es,en}.ts` → `bullets[]` | **AFECTA A LA WEB.** `cv` y `deep` son el mismo elemento: se editan **uno al lado del otro**, no por separado. Y la cifra tiene que estar en los dos — el guardián lo comprueba. |
 | **Reporting** | `content/experience-copy/` → `reporting: { deep, cv }` | Dos longitudes del mismo hecho: la corta para los Datos del deep-dive, la larga para el papel. |
 | **Summary / hitos / skills del CV** | `content/cv/content.{es,en}.ts` | Esto **sí** es solo del CV. Los hitos son una lista curada, no derivable del bloque `hitos` de la home. |
@@ -169,10 +166,6 @@ existen** en `public/cv/`.
 2. **Commit en rama corta** (D12) → `push` → **PR**.
 3. **QA**: `npm run typecheck`, `npm run lint`, `npm run check:experiencias`,
    **`npm run check:cv`**, **`npm run check:raya`** y `npm run build`.
-   *(`check:raya` entra en esta lista el 2026-08-19: desde que el guardián recorre las
-   fuentes en vez de listar ficheros, `content/cv/` está bajo su vigilancia — y el fallo
-   que lo destapó fue justo ahí, «Experiencia previa — Marketing & Growth» donde la web
-   ya decía `·`. Tocar copy del CV puede tumbar este check.)*
 4. **Publicar** = mergear a `main` y desplegar (D16). Es producción: **confírmalo
    con Francisco antes de mergear.** Tras el deploy, verifica que `/` sirve `-es` y
    `/en` sirve `-en`, y etiqueta `vX.Y.Z`.

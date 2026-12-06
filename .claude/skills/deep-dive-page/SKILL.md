@@ -45,6 +45,8 @@ La pregunta, entonces, es: **¿esto se sostiene solo, o es un capítulo de otra?
 Si hay dudas, se escribe el borrador de la vecina primero y se mira si la
 absorbe.
 
+**Si la experiencia ya estaba `enPreparacion`** (la actual, con tarjeta «Próximamente» en el índice, D222), montarle página es quitar ese campo y darle slug: la tarjeta pasa a enlazar sola, y sus bullets necesitan ya su `deep`.
+
 Si no tiene página → `slug: null` en `content/experiences.ts` y aquí se acaba.
 Sus bullets van al CV y su frase a Trayectoria, nada más. **Sin `deep` en sus
 bullets y sin `reporting`**: el guardián comprueba justo esa equivalencia y falla

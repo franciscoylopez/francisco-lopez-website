@@ -80,7 +80,7 @@ descarga** (D65).
    la firma (D137).
 4. **Cómo trabajo** — 6 etapas: Discovery → UX → Prototipado → Desarrollo → Lanzamiento → Analítica.
 5. **Más allá del PM** — banda de manifiesto (founder + growth), fondo de marca invertido.
-6. **Trayectoria** — bloque Producto + bloque Experiencia previa (Marketing & Growth); logos reales monocromo; el rol enlaza al deep-dive; CTA Descargar CV.
+6. **Trayectoria** — bloque Producto + bloque Experiencia previa (Marketing & Growth); logos reales monocromo; el rol enlaza al deep-dive; CTA Descargar CV. La experiencia actual sale sin deep-dive hasta que haya caso, y el índice la lista como «Próximamente» (D222).
 7. **Toolkit** — 4 categorías (Usuarios / Gestión y Documentación / Diseño y prototipado / Desarrollo) en pestañas, logos reales monocromo.
 8. **Formación** — Producto + Marketing.
 9. **Franja-CTA de cierre** — banda de fondo propio con copy de posicionamiento al ICP y

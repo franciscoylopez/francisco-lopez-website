@@ -32,11 +32,11 @@ import { SystemPageOpening } from "./system-page-opening";
 import { Marcas } from "@/components/ui/marcas";
 
 // ÍNDICE DEL DEEP-DIVE (P49). La página que le faltaba a la ruta: el breadcrumb
-// de tres niveles de las cinco experiencias —`Inicio › Trayectoria › Emendu`—
+// de tres niveles de cada experiencia —`Inicio › Trayectoria › Emendu`—
 // apuntaba aquí desde que se montaron, así que hasta ahora eran diez páginas con
 // un enlace roto en su carpintería.
 //
-// QUÉ LISTA, Y POR QUÉ SOLO CINCO. Las que tienen caso, no la trayectoria
+// QUÉ LISTA. Las que tienen caso (y la que lo tendrá, D222), no la trayectoria
 // entera: esa ya está en la sección de la portada y en el CV, y repetirla aquí
 // habría hecho del índice una copia de la home con tres filas que no llevan a
 // ningún sitio. Lo dice el pie del CV, para que la ausencia se lea como una
@@ -86,12 +86,12 @@ const CASOS = CON_TARJETA.length;
  * El `"exit" in e` no es defensa: `EXPERIENCES` se declara con
  * `as const satisfies`, así que cada fila conserva sus literales y las que no
  * llevan el campo no lo tienen en su tipo. Es el mismo rigor que hace que
- * `ExperienceSlug` sea la unión real de los cinco y no `string`.
+ * `ExperienceSlug` sea la unión real de los slugs y no `string`.
  */
 const EXITS = CON_PAGINA.filter((e) => "exit" in e && e.exit).length;
 
 /**
- * Desde qué año cubren estos cinco casos. Es el año de la más antigua CON
+ * Desde qué año cubren los casos con página. Es el año de la más antigua CON
  * PÁGINA —no el de la trayectoria entera, que arranca en 2009 en Marketing—,
  * porque la cifra rotula lo que esta página lista y no otra cosa.
  */
@@ -431,7 +431,7 @@ export function TrayectoriaIndice({
               cabecera de sección con cuatro columnas rotuladas —contexto,
               decisiones, cifras, aprendizajes— y el problema no era el copy: era
               que un bloque de ese alto empuja la rejilla fuera de la pantalla, y
-              lo que la página tiene que enseñar son las cinco tarjetas.
+              lo que la página tiene que enseñar son las tarjetas.
 
               ASÍ QUE SE USA LA PIEZA QUE YA RESUELVE ESTO: `IndexNote`, la frase
               que orienta al lector bajo el eyebrow de un índice, la misma que
@@ -502,8 +502,8 @@ export function TrayectoriaIndice({
 
                     {/* El titular de la tarjeta ES el h1 de su página. Va como h2
                         —y no como un párrafo en negrita— porque es lo que hace
-                        navegable la rejilla con un lector de pantalla: cinco
-                        encabezados de segundo nivel bajo el h1 de la página, sin
+                        navegable la rejilla con un lector de pantalla: un
+                        encabezado de segundo nivel por tarjeta bajo el h1 de la página, sin
                         saltos (punto 4 del checklist). */}
                     <h2 className={titleVariants({ size: "card" })}>
                       {claims[slug]}
