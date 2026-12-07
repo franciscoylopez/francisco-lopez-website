@@ -61,7 +61,7 @@ jobs:
       # construye producción con 24.x, así que el verde de CI era una afirmación
       # sobre un runtime que no es el que despliega. `engines` de package.json
       # declara el suelo; esto y Vercel leen el mismo número.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
           cache: npm
