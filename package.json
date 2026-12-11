@@ -101,11 +101,11 @@
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "puppeteer": "^25.8.0",
-    "shadcn": "^4.21.0",
+    "shadcn": "^4.24.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.71.0",
+    "typescript-eslint": "^8.75.0",
     "vitest": "^4.1.11"
   }
 }
