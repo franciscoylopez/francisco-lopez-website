@@ -4,7 +4,7 @@ import {
   HONEYPOT_FIELD,
   INITIAL_STATE,
   MIN_FILL_MS,
-  TIMESTAMP_FIELD,
+  ELAPSED_FIELD,
   cuentaComoEnvio,
 } from "@/lib/contact-form";
 import type { SendResult } from "@/lib/mailer";
@@ -35,12 +35,12 @@ vi.mock("@/lib/mailer", () => ({
 const { submitContact } = await import("@/app/[lang]/contacto/actions");
 
 /**
- * Un envío como el que manda el navegador. El sello se pone con la antigüedad
- * que pida cada caso; `null` es «sin sello», que es lo que llega sin JavaScript.
+ * Un envío como el que manda el navegador: la duración que pida cada caso;
+ * `null` es «sin duración», que es lo que llega sin JavaScript.
  */
 function envio(
   parche: Partial<Record<string, string>> = {},
-  opciones: { antiguedadMs?: number | null } = {},
+  opciones: { transcurridoMs?: number | null } = {},
 ): FormData {
   const data = new FormData();
   data.set("nombre", "Marta Ruiz");
@@ -48,9 +48,9 @@ function envio(
   data.set("mensaje", "Os escribo por la oferta de Product Manager.");
   data.set("lang", "es");
 
-  const { antiguedadMs = MIN_FILL_MS + 1_000 } = opciones;
-  if (antiguedadMs !== null) {
-    data.set(TIMESTAMP_FIELD, String(Date.now() - antiguedadMs));
+  const { transcurridoMs = MIN_FILL_MS + 1_000 } = opciones;
+  if (transcurridoMs !== null) {
+    data.set(ELAPSED_FIELD, String(transcurridoMs));
   }
 
   for (const [campo, valor] of Object.entries(parche)) {
@@ -120,7 +120,7 @@ describe("submitContact", () => {
 
     it("un envío más rápido de lo que se tarda en leer se calla igual", async () => {
       await expect(
-        enviar(envio({}, { antiguedadMs: MIN_FILL_MS - 500 })),
+        enviar(envio({}, { transcurridoMs: MIN_FILL_MS - 500 })),
       ).resolves.toEqual({ status: "sent", contabiliza: false });
       expect(entorno.enviar).not.toHaveBeenCalled();
     });
@@ -130,18 +130,48 @@ describe("submitContact", () => {
     // pantalla de éxito sin que se enviara nada. El que caza bots es el suelo.
     it("una pestaña abierta desde ayer SÍ envía: el filtro solo juzga por abajo", async () => {
       await expect(
-        enviar(envio({}, { antiguedadMs: 24 * 60 * 60 * 1_000 })),
+        enviar(envio({}, { transcurridoMs: 24 * 60 * 60 * 1_000 })),
       ).resolves.toEqual({ status: "sent" });
       expect(entorno.enviar).toHaveBeenCalledTimes(1);
     });
 
+    // La regresión de P74.593: hasta aquí el cliente mandaba la HORA de montaje
+    // y la acción la restaba de su propio reloj. Un dispositivo 16 s adelantado
+    // perdió dos envíos en la preview, con la pantalla de éxito delante. Ahora
+    // el reloj del servidor no interviene: se mueve una semana y da igual.
     it.each([
-      ["sin sello, que es lo que llega sin JavaScript", null],
-      ["con un sello que no es un número", "mañana"],
-      ["con un sello a cero", "0"],
-    ])("no juzga %s", async (_caso, sello) => {
-      const data = envio({}, { antiguedadMs: null });
-      if (typeof sello === "string") data.set(TIMESTAMP_FIELD, sello);
+      ["una semana atrasado", -7 * 24 * 60 * 60 * 1_000],
+      ["una semana adelantado", 7 * 24 * 60 * 60 * 1_000],
+    ])(
+      "el reloj del servidor no decide: con él %s, una persona envía",
+      async (_caso, desfase) => {
+        const ahora = Date.now();
+        const reloj = vi.spyOn(Date, "now").mockReturnValue(ahora + desfase);
+
+        await expect(
+          enviar(envio({}, { transcurridoMs: MIN_FILL_MS + 1_000 })),
+        ).resolves.toEqual({ status: "sent" });
+        expect(entorno.enviar).toHaveBeenCalledTimes(1);
+        reloj.mockRestore();
+      },
+    );
+
+    it("una duración de cero es instantánea, y se calla", async () => {
+      await expect(enviar(envio({}, { transcurridoMs: 0 }))).resolves.toEqual({
+        status: "sent",
+        contabiliza: false,
+      });
+      expect(entorno.enviar).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["sin duración, que es lo que llega sin JavaScript", null],
+      ["con una duración vacía", ""],
+      ["con una duración que no es un número", "mañana"],
+      ["con una duración negativa", "-500"],
+    ])("no juzga %s", async (_caso, duracion) => {
+      const data = envio({}, { transcurridoMs: null });
+      if (typeof duracion === "string") data.set(ELAPSED_FIELD, duracion);
 
       await expect(enviar(data)).resolves.toEqual({ status: "sent" });
       expect(entorno.enviar).toHaveBeenCalledTimes(1);
@@ -157,7 +187,7 @@ describe("submitContact", () => {
     it("los dos filtros que callan devuelven contabiliza: false", async () => {
       const trampa = await enviar(envio({ [HONEYPOT_FIELD]: "Acme S.L." }));
       const rapido = await enviar(
-        envio({}, { antiguedadMs: MIN_FILL_MS - 500 }),
+        envio({}, { transcurridoMs: MIN_FILL_MS - 500 }),
       );
 
       expect(cuentaComoEnvio(trampa)).toBe(false);

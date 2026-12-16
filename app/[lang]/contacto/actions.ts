@@ -5,8 +5,8 @@ import { headers } from "next/headers";
 
 import {
   HONEYPOT_FIELD,
-  MIN_FILL_MS,
-  TIMESTAMP_FIELD,
+  ELAPSED_FIELD,
+  demasiadoRapido,
   type ContactState,
   type ContactValues,
   hasErrors,
@@ -87,8 +87,10 @@ export async function submitContact(
   if (field(data, HONEYPOT_FIELD).trim())
     return { status: "sent", contabiliza: false };
 
-  // 2. El filtro de velocidad, con el mismo silencio. El sello lo pone el
-  //    cliente al montar; si no hay JS no hay sello, y entonces no se juzga.
+  // 2. El filtro de velocidad, con el mismo silencio. El cliente manda cuánto
+  //    tardó, medido con SU reloj de principio a fin; aquí no se mira la hora
+  //    del servidor, que es lo que callaba a los relojes adelantados (P74.593).
+  //    Si no hay JS no hay duración, y entonces no se juzga.
   //
   //    SOLO JUZGA POR ABAJO, y el silencio depende de eso. Aquí hubo también un
   //    tope de 12 h, y con él quien dejaba la pestaña abierta y enviaba al día
@@ -97,8 +99,7 @@ export async function submitContact(
   //    cae por arriba es una persona y la confirmación era mentira, sobre la
   //    métrica primaria del PRD §7 además. El tope tampoco defendía de nadie: el
   //    que caza bots es el suelo (P68.48, 2026-08-23).
-  const stamp = Number(field(data, TIMESTAMP_FIELD));
-  if (Number.isFinite(stamp) && stamp > 0 && Date.now() - stamp < MIN_FILL_MS) {
+  if (demasiadoRapido(field(data, ELAPSED_FIELD))) {
     return { status: "sent", contabiliza: false };
   }
 

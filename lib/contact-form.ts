@@ -31,14 +31,41 @@ export type ContactValues = Record<FieldName, string>;
  */
 export const HONEYPOT_FIELD = "empresa";
 
-/** El instante en que el formulario se montó, para el filtro de velocidad. */
-export const TIMESTAMP_FIELD = "ts";
+/**
+ * Cuánto tiempo pasó entre montar el formulario y enviarlo, en milisegundos,
+ * para el filtro de velocidad. Lo mide el NAVEGADOR de principio a fin
+ * (P74.593).
+ *
+ * POR QUÉ UNA DURACIÓN Y NO UNA HORA. Hasta P74.593 aquí viajaba la hora de
+ * montaje, y la acción la restaba de SU reloj: dos relojes distintos. Un
+ * dispositivo adelantado le parecía al servidor más rápido de lo que era, y con
+ * minutos de desfase TODOS sus envíos se callaban (con la pantalla de éxito
+ * delante). Se vio en la preview: una máquina 16 s por delante perdió dos envíos
+ * sin enterarse. Con una duración los dos extremos salen del mismo reloj, y el
+ * desfase se cancela. Un bot puede falsearla, pero también podía falsear la
+ * hora: no se pierde defensa.
+ */
+export const ELAPSED_FIELD = "transcurrido";
 
 /**
  * Cuánto tarda una persona, como mínimo, en leer tres campos y escribir un
  * mensaje. Por debajo de esto no hubo lectura: hubo un POST automático.
  */
 export const MIN_FILL_MS = 3_000;
+
+/**
+ * Si el envío fue más rápido de lo que tarda una persona. Recibe el campo tal
+ * como llega, porque lo que NO llega importa: sin JavaScript no hay duración, y
+ * entonces no se juzga (`Number("")` es 0, y sin esta guarda un envío sin JS
+ * caería como instantáneo). Una duración negativa o que no es un número no la
+ * produce ningún navegador honesto, y tampoco se juzga: el filtro solo juzga por
+ * abajo (P68.48).
+ */
+export function demasiadoRapido(transcurrido: string): boolean {
+  if (transcurrido.trim() === "") return false;
+  const ms = Number(transcurrido);
+  return Number.isFinite(ms) && ms >= 0 && ms < MIN_FILL_MS;
+}
 
 export const NAME_MAX = 80;
 export const EMAIL_MAX = 254; // El límite real de una dirección (RFC 5321).

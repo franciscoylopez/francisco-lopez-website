@@ -16,7 +16,7 @@ import {
   HONEYPOT_FIELD,
   INITIAL_STATE,
   MESSAGE_MIN,
-  TIMESTAMP_FIELD,
+  ELAPSED_FIELD,
   type ContactValues,
   type FieldErrors,
   type FieldName,
@@ -61,16 +61,17 @@ export function ContactForm({
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
   const [summary, setSummary] = useState(false);
   const firstErrorRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
-  const stampRef = useRef<HTMLInputElement>(null);
+  const elapsedRef = useRef<HTMLInputElement>(null);
+  const mountedAt = useRef<number | null>(null);
 
-  // El sello de tiempo se escribe EN EL DOM al montar, no en el estado: la
-  // página es estática y prerenderizada, así que calcularlo al renderizar daría
-  // la hora del build (y una discrepancia de hidratación). Un efecto que
-  // actualiza un campo del formulario es exactamente para lo que sirve un
-  // efecto: sincronizar React con algo de fuera. Meterlo en `useState` sería un
-  // render de más por una cadena que nadie mira.
+  // El instante de montaje se toma en un efecto, no al renderizar: la página es
+  // estática y prerenderizada, así que calcularlo al renderizar daría la hora
+  // del build (y una discrepancia de hidratación). Y con `performance.now()`, no
+  // con `Date.now()`: es monotónico, así que ni un ajuste del reloj a mitad de
+  // escribir mueve la cuenta. Lo que viaja es la DURACIÓN, que se escribe en el
+  // DOM al enviar (`onSubmit`); el porqué, en `ELAPSED_FIELD` (P74.593).
   useEffect(() => {
-    if (stampRef.current) stampRef.current.value = String(Date.now());
+    mountedAt.current = performance.now();
   }, []);
 
   // El envío se mide cuando el SERVIDOR confirma, no al pulsar: un clic que
@@ -120,6 +121,13 @@ export function ContactForm({
   };
 
   const onSubmit = (event: React.SyntheticEvent<HTMLFormElement>) => {
+    // Antes que nada: React construye el FormData de la acción DESPUÉS de este
+    // manejador, así que lo que se escriba aquí es lo que viaja.
+    if (elapsedRef.current && mountedAt.current !== null) {
+      elapsedRef.current.value = String(
+        Math.round(performance.now() - mountedAt.current),
+      );
+    }
     const next = validateContact(values);
     if (!hasErrors(next)) return; // Sigue adelante: la acción se encarga.
     // Con el JS activo se corta aquí para no gastar un viaje en un campo vacío.
@@ -214,7 +222,7 @@ export function ContactForm({
           autoComplete="off"
         />
       </div>
-      <input type="hidden" name={TIMESTAMP_FIELD} ref={stampRef} />
+      <input type="hidden" name={ELAPSED_FIELD} ref={elapsedRef} />
       <input type="hidden" name="lang" value={lang} />
 
       <button

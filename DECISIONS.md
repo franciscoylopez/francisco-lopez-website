@@ -265,6 +265,7 @@
 - D221 · El punto de la firma deja de caer y se registra: el único gesto que llegaba desde fuera de su sitio
 - D222 · Una experiencia puede estar «en preparación»: tarjeta en el índice sin página, sin bullets
 - D223 · El spam que pasa las tres capas de D95 se MARCA, no se descarta: señales de contenido y BotID
+- D224 · El filtro de velocidad mide una DURACIÓN del navegador, no la resta de dos relojes
 <!-- FIN ÍNDICE -->
 
 ## D1 (superado en V2+) · El diseño se traduce, no se copia — 2026-07-24
@@ -14313,3 +14314,21 @@ sin haber CAPTCHA.
 
 **Cómo se sabe si funciona:** contar en la bandeja, dentro de unas semanas, cuántos `[spam?]`
 llegan, por qué señal, y si alguno era legítimo.
+
+---
+
+## D224 · El filtro de velocidad mide una DURACIÓN del navegador, no la resta de dos relojes — 2026-12-16
+
+**El fallo, que venía de D95.** El cliente mandaba la hora de montaje y la acción la restaba de la
+hora del servidor. Son dos relojes distintos: un dispositivo adelantado le parecía al servidor más
+rápido de lo que era, y con minutos de desfase **todos sus envíos se callaban, con la pantalla de
+éxito delante**. Se vio verificando D223 en la preview: esta máquina iba 15-16 s por delante de
+Vercel (cabecera `Date`, tres medidas) y dos envíos de prueba desaparecieron sin error.
+
+**Decisión.** El navegador mide de principio a fin y manda la duración (`ELAPSED_FIELD`), con
+`performance.now()`, que es monotónico: ni un ajuste del reloj a mitad de escribir la mueve. La
+acción solo la compara con `MIN_FILL_MS` en `demasiadoRapido()`, con tests, y su propio reloj ya
+no interviene. Un bot puede falsear la duración, como antes falseaba la hora: no se pierde defensa.
+
+**Lo que no cambia:** sin JavaScript no hay duración y no se juzga (D95), y el filtro solo juzga
+por abajo (P68.48). Es el mismo defecto que P68.48 quitó por arriba, que volvía por abajo.
