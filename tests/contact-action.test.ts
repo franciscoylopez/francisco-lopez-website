@@ -75,7 +75,7 @@ describe("submitContact", () => {
         email: "marta@example.com",
         mensaje: "Os escribo por la oferta de Product Manager.",
       },
-      { locale: "es" },
+      { locale: "es", sospechas: [] },
     );
   });
 
@@ -210,11 +210,41 @@ describe("submitContact", () => {
     });
   });
 
+  // P74.591: el spam que pasa las dos capas que callan. Se marca y no cuenta,
+  // pero LLEGA: un falso positivo aquí es un contacto de verdad.
+  describe("las señales de spam", () => {
+    it("un envío con señales llega marcado y no cuenta en la métrica", async () => {
+      const estado = await enviar(
+        envio({
+          email: "hello@ultraleadgeneration.com",
+          mensaje:
+            "Hey team, I wrote this using the contact form on your website. Opt out here: https://ultraleadgeneration.com/unsubscribe.aspx?d=franciscolopez.es",
+        }),
+      );
+
+      expect(estado).toEqual({ status: "sent", contabiliza: false });
+      expect(cuentaComoEnvio(estado)).toBe(false);
+      expect(entorno.enviar).toHaveBeenCalledTimes(1);
+      expect(entorno.enviar).toHaveBeenCalledWith(expect.anything(), {
+        locale: "es",
+        sospechas: ["baja", "dominio-rastreado", "remitente-leadgen"],
+      });
+    });
+
+    it("si el correo marcado no sale, la persona lo sabe igual", async () => {
+      entorno.enviar.mockResolvedValue({ ok: false, reason: "smtp" });
+      await expect(
+        enviar(envio({ mensaje: "Hello, unsubscribe below please." })),
+      ).resolves.toEqual({ status: "failed", reason: "server" });
+    });
+  });
+
   describe("el idioma del correo", () => {
     it("viaja el del formulario", async () => {
       await enviar(envio({ lang: "en" }));
       expect(entorno.enviar).toHaveBeenCalledWith(expect.anything(), {
         locale: "en",
+        sospechas: [],
       });
     });
 
@@ -224,6 +254,7 @@ describe("submitContact", () => {
         await enviar(envio({ lang }));
         expect(entorno.enviar).toHaveBeenCalledWith(expect.anything(), {
           locale: "es",
+          sospechas: [],
         });
       },
     );

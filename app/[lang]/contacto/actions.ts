@@ -15,6 +15,7 @@ import {
 import { sendContactMessage } from "@/lib/mailer";
 import { isLocale, defaultLocale } from "@/lib/i18n/config";
 import { creaLimitador } from "@/lib/rate-limit";
+import { senalesDeSpam } from "@/lib/spam";
 
 // El envío del formulario, como Server Action (P67).
 //
@@ -98,12 +99,20 @@ export async function submitContact(
     return { status: "failed", reason: "rate" };
   }
 
+  // 4. Las señales de spam (P74.591). MARCAN, no descartan: el correo llega con
+  //    `[spam?]` en el asunto y el envío no cuenta en la métrica primaria. Un
+  //    falso positivo aquí sería un contacto de verdad, así que se pierde la
+  //    métrica de ese envío, nunca el envío. Las reglas, en `lib/spam.ts`.
+  const sospechas = senalesDeSpam(values);
+
   const lang = field(data, "lang");
   const result = await sendContactMessage(values, {
     locale: isLocale(lang) ? lang : defaultLocale,
+    sospechas,
   });
 
-  return result.ok
-    ? { status: "sent" }
-    : { status: "failed", reason: "server" };
+  if (!result.ok) return { status: "failed", reason: "server" };
+  return sospechas.length > 0
+    ? { status: "sent", contabiliza: false }
+    : { status: "sent" };
 }
