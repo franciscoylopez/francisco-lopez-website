@@ -73,7 +73,7 @@ Un formulario de tres campos, y todo lo demás es consecuencia de dos decisiones
 
 **El envío es una Server Action del mismo origen**, no un endpoint externo: la política de contenido no cambió —`form-action 'self'` y `connect-src 'self'` ya lo permitían— y el formulario **funciona con JavaScript desactivado**, porque el navegador postea el `<form>` igual. Validar al salir de un campo, mover el foco al primer error y el estado «enviando» son comodidad encima de eso, nunca el mecanismo. La validación que decide corre en el servidor y devuelve **códigos, no frases**: las palabras las pone el diccionario, en los dos idiomas.
 
-**Y sale por el SMTP de la propia cuenta**, no por un proveedor transaccional, porque uno externo sería un encargado del tratamiento nuevo que habría que declarar en la página de privacidad. Anti-spam **sin CAPTCHA** —que es una barrera de accesibilidad, y este sitio publica una declaración de conformidad—: campo trampa, filtro de velocidad y tope por IP, los tres con su límite escrito (`D95`).
+**Y sale por el SMTP de la propia cuenta**, no por un proveedor transaccional, porque uno externo sería un encargado del tratamiento nuevo que habría que declarar en la página de privacidad. Anti-spam **sin CAPTCHA** —que es una barrera de accesibilidad, y este sitio publica una declaración de conformidad—: campo trampa, filtro de velocidad y tope por IP, los tres con su límite escrito (`D95`). El spam que pasa esas tres, que lo rellena un navegador real, **se marca y no se descarta**: llega con `[spam?]` en el asunto y no cuenta en la métrica, por señales de contenido (`lib/spam.ts`) y por Vercel BotID (`D223`).
 
 </details>
 

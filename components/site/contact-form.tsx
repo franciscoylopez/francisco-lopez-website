@@ -4,6 +4,8 @@ import { Loader, CircleCheck } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
 
 import { submitContact } from "@/app/[lang]/contacto/actions";
+// Efecto de módulo: protege el POST de esta página con BotID (P74.592).
+import "@/lib/botid-client";
 import { trackContactSubmit } from "@/lib/analytics";
 import type { ContactoPaginaDict } from "@/app/[lang]/dictionaries";
 import { actionVariants } from "@/components/ui/action";

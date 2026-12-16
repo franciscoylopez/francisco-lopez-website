@@ -35,7 +35,7 @@ Tu propia iniciativa. Escribirme es el paso previo a una posible relación profe
 
 ### Quién más los ve
 
-Nadie más lee tu mensaje. La única empresa que interviene es Google, que aloja el buzón de correo (Gmail) y actúa como encargado del tratamiento. Eso implica una transferencia internacional de datos a Estados Unidos, amparada por el Marco de Privacidad de Datos entre la Unión Europea y Estados Unidos, al que Google está adherido. No cedo tus datos a nadie con fines comerciales.
+Nadie más lee tu mensaje. Google aloja el buzón de correo (Gmail) y actúa como encargado del tratamiento. Eso implica una transferencia internacional de datos a Estados Unidos, amparada por el Marco de Privacidad de Datos entre la Unión Europea y Estados Unidos, al que Google está adherido. Al enviar interviene también Vercel, que aloja este sitio: comprueba que el envío lo hace una persona y no un programa, con señales técnicas de tu navegador y nunca con el contenido del mensaje. Es lo que frena el spam, y su base legal es mi interés legítimo en proteger el formulario (artículo 6.1.f del RGPD). No cedo tus datos a nadie con fines comerciales.
 
 ### Cuánto tiempo los conservo
 

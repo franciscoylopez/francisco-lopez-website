@@ -17,6 +17,11 @@ import type { SendResult } from "@/lib/mailer";
 const entorno = vi.hoisted(() => ({
   ip: "203.0.113.1",
   enviar: vi.fn<() => Promise<SendResult>>(),
+  botid: vi.fn<() => Promise<{ isBot: boolean }>>(),
+}));
+
+vi.mock("botid/server", () => ({
+  checkBotId: entorno.botid,
 }));
 
 vi.mock("next/headers", () => ({
@@ -62,6 +67,8 @@ let sufijo = 0;
 beforeEach(() => {
   entorno.enviar.mockClear();
   entorno.enviar.mockResolvedValue({ ok: true });
+  entorno.botid.mockReset();
+  entorno.botid.mockResolvedValue({ isBot: false });
   entorno.ip = `198.51.100.${(sufijo += 1)}`;
 });
 
@@ -229,6 +236,34 @@ describe("submitContact", () => {
         locale: "es",
         sospechas: ["baja", "dominio-rastreado", "remitente-leadgen"],
       });
+    });
+
+    // P74.592. Sin JavaScript no hay cabecera de BotID y el veredicto sale
+    // «bot» siendo una persona: por eso marca y no descarta.
+    it("un veredicto de bot de BotID marca, no descarta", async () => {
+      entorno.botid.mockResolvedValue({ isBot: true });
+      const estado = await enviar(envio());
+
+      expect(estado).toEqual({ status: "sent", contabiliza: false });
+      expect(entorno.enviar).toHaveBeenCalledWith(expect.anything(), {
+        locale: "es",
+        sospechas: ["botid"],
+      });
+    });
+
+    it("si BotID no puede juzgar (fuera de Vercel), el envío sigue y cuenta", async () => {
+      entorno.botid.mockRejectedValue(
+        new Error("VERCEL_OIDC_TOKEN is not set"),
+      );
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      await expect(enviar(envio())).resolves.toEqual({ status: "sent" });
+      expect(entorno.enviar).toHaveBeenCalledTimes(1);
+      expect(error).toHaveBeenCalledWith(
+        "[contacto] BotID no ha juzgado este envío:",
+        expect.any(Error),
+      );
+      error.mockRestore();
     });
 
     it("si el correo marcado no sale, la persona lo sabe igual", async () => {

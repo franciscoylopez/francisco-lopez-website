@@ -1,5 +1,6 @@
 "use server";
 
+import { checkBotId } from "botid/server";
 import { headers } from "next/headers";
 
 import {
@@ -49,6 +50,22 @@ async function clientKey(): Promise<string> {
   const h = await headers();
   const forwarded = h.get("x-forwarded-for");
   return forwarded?.split(",")[0]?.trim() || h.get("x-real-ip") || "anon";
+}
+
+/**
+ * El veredicto de BotID, o `false` si no lo hay. `checkBotId()` lanza fuera de
+ * Vercel (sin token OIDC, como bajo `next start`), y una capa que MARCA no puede
+ * tumbar un envío por no estar disponible: sin veredicto, el envío sigue y se
+ * dice en el log, que es lo que distingue «no hay bots» de «BotID no juzga».
+ */
+async function esBot(): Promise<boolean> {
+  try {
+    const { isBot } = await checkBotId();
+    return isBot;
+  } catch (error) {
+    console.error("[contacto] BotID no ha juzgado este envío:", error);
+    return false;
+  }
 }
 
 function field(data: FormData, name: string): string {
@@ -103,7 +120,13 @@ export async function submitContact(
   //    `[spam?]` en el asunto y el envío no cuenta en la métrica primaria. Un
   //    falso positivo aquí sería un contacto de verdad, así que se pierde la
   //    métrica de ese envío, nunca el envío. Las reglas, en `lib/spam.ts`.
-  const sospechas = senalesDeSpam(values);
+  //
+  //    Y BotID (P74.592), que no mira QUÉ dice el mensaje sino CÓMO se envió:
+  //    es lo que caza el mensaje personalizado con IA, que no repite ninguna
+  //    frase. También marca y no descarta, porque quien envía sin JavaScript
+  //    no lleva su cabecera y el veredicto sale «bot» siendo una persona.
+  const sospechas: string[] = senalesDeSpam(values);
+  if (await esBot()) sospechas.push("botid");
 
   const lang = field(data, "lang");
   const result = await sendContactMessage(values, {
