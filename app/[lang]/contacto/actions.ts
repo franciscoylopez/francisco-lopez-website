@@ -134,7 +134,19 @@ export async function submitContact(
     sospechas,
   });
 
-  if (!result.ok) return { status: "failed", reason: "server" };
+  return trasEnviar(result.ok, sospechas);
+}
+
+/**
+ * Qué ve el visitante y qué cuenta la analítica, una vez decidido el envío. Si
+ * el correo no sale, la persona lo sabe, sospechosa o no; si sale marcado, la
+ * pantalla es la misma y lo único que cambia es que no suma en la primaria.
+ */
+function trasEnviar(
+  enviado: boolean,
+  sospechas: readonly string[],
+): ContactState {
+  if (!enviado) return { status: "failed", reason: "server" };
   return sospechas.length > 0
     ? { status: "sent", contabiliza: false }
     : { status: "sent" };
