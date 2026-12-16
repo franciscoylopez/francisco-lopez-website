@@ -125,17 +125,17 @@ afterEach(() => {
 
 describe("sendContactMessage", () => {
   it("envía y lo confirma", async () => {
-    await expect(sendContactMessage(VALIDO, { locale: "es" })).resolves.toEqual(
-      {
-        ok: true,
-      },
-    );
+    await expect(
+      sendContactMessage(VALIDO, { locale: "es", sospechas: [] }),
+    ).resolves.toEqual({
+      ok: true,
+    });
     expect(captura.mensajes).toHaveLength(1);
   });
 
   describe("el remitente es la cuenta, nunca el visitante", () => {
     it("`From` y `To` son la propia cuenta; el visitante va en `Reply-To`", async () => {
-      await sendContactMessage(VALIDO, { locale: "es" });
+      await sendContactMessage(VALIDO, { locale: "es", sospechas: [] });
 
       // Mandar `From: visitante@…` falla SPF y DKIM a la vez: es el patrón del
       // spoofing y Gmail lo filtra.
@@ -152,7 +152,7 @@ describe("sendContactMessage", () => {
     it("una dirección con la coma colada sigue siendo UNA sola dirección", async () => {
       await sendContactMessage(
         { ...VALIDO, email: "x>,<atacante@evil.com" },
-        { locale: "es" },
+        { locale: "es", sospechas: [] },
       );
 
       const replyTo = cabecera(ultimo(), "Reply-To");
@@ -163,7 +163,7 @@ describe("sendContactMessage", () => {
     it("un nombre que finge ser una dirección no añade una segunda", async () => {
       await sendContactMessage(
         { ...VALIDO, nombre: "Ana <ana@evil.com>, Otro" },
-        { locale: "es" },
+        { locale: "es", sospechas: [] },
       );
 
       expect(cuantasDirecciones(cabecera(ultimo(), "Reply-To"))).toBe(1);
@@ -181,7 +181,7 @@ describe("sendContactMessage", () => {
     it("un salto de línea en el nombre no viaja ni codificado", async () => {
       await sendContactMessage(
         { ...VALIDO, nombre: "Marta\r\nBcc: x@evil.com" },
-        { locale: "es" },
+        { locale: "es", sospechas: [] },
       );
 
       expect(nombresDeCabecera(ultimo())).not.toContain("bcc");
@@ -193,7 +193,7 @@ describe("sendContactMessage", () => {
     it("un salto de línea en el correo tampoco abre una cabecera", async () => {
       await sendContactMessage(
         { ...VALIDO, email: "marta@example.com\r\nBcc: x@evil.com" },
-        { locale: "es" },
+        { locale: "es", sospechas: [] },
       );
 
       // En la DIRECCIÓN, quien para esto es el entrecomillado de nodemailer:
@@ -207,7 +207,7 @@ describe("sendContactMessage", () => {
     it("un salto de línea en el mensaje sí se conserva: el cuerpo no es una cabecera", async () => {
       await sendContactMessage(
         { ...VALIDO, mensaje: "Primera línea.\nSegunda línea." },
-        { locale: "es" },
+        { locale: "es", sospechas: [] },
       );
 
       expect(cuerpo(ultimo())).toContain("Primera línea.");
@@ -219,7 +219,7 @@ describe("sendContactMessage", () => {
     it("va en texto plano, para que nada de lo que escriba el visitante se interprete", async () => {
       await sendContactMessage(
         { ...VALIDO, mensaje: "<script>alert(1)</script>" },
-        { locale: "es" },
+        { locale: "es", sospechas: [] },
       );
 
       expect(cabecera(ultimo(), "Content-Type")).toMatch(/^text\/plain/);
@@ -229,14 +229,35 @@ describe("sendContactMessage", () => {
     });
 
     it("lleva el idioma desde el que se escribió", async () => {
-      await sendContactMessage(VALIDO, { locale: "en" });
+      await sendContactMessage(VALIDO, { locale: "en", sospechas: [] });
       expect(cuerpo(ultimo())).toContain("Idioma:  en");
+    });
+
+    it("sin sospechas, el asunto no cambia y el cuerpo no dice nada", async () => {
+      await sendContactMessage(VALIDO, { locale: "es", sospechas: [] });
+      // El asunto viaja en Q-encoding («[» es =5B, «?» es =3F): comprobar
+      // `not.toContain("[spam?]")` sobre él pasaría SIEMPRE, mire lo que mire.
+      expect(cabecera(ultimo(), "Subject")).toMatch(
+        /^=\?UTF-8\?Q\?Contacto_web/,
+      );
+      expect(cuerpo(ultimo())).not.toContain("Sospecha:");
+    });
+
+    it("con sospechas, el asunto lo dice delante y el cuerpo dice por qué", async () => {
+      await sendContactMessage(VALIDO, {
+        locale: "es",
+        sospechas: ["baja", "seo"],
+      });
+      expect(cabecera(ultimo(), "Subject")).toMatch(
+        /^=\?UTF-8\?Q\?=5Bspam=3F=5D_Contacto_web/,
+      );
+      expect(cuerpo(ultimo())).toContain("Sospecha: baja, seo");
     });
   });
 
   describe("el transporte", () => {
     it("exige TLS: STARTTLS en el 587, nunca en claro", async () => {
-      await sendContactMessage(VALIDO, { locale: "es" });
+      await sendContactMessage(VALIDO, { locale: "es", sospechas: [] });
 
       expect(captura.opciones[0]).toMatchObject({
         host: "smtp.gmail.com",
@@ -253,7 +274,7 @@ describe("sendContactMessage", () => {
       const log = vi.spyOn(console, "error").mockImplementation(() => {});
 
       await expect(
-        sendContactMessage(VALIDO, { locale: "es" }),
+        sendContactMessage(VALIDO, { locale: "es", sospechas: [] }),
       ).resolves.toEqual({ ok: false, reason: "missing-credentials" });
       expect(captura.opciones).toHaveLength(0);
       // Sin esta línea, «nadie escribe» y «se perdió la variable» se ven igual (P74.58).
@@ -267,7 +288,10 @@ describe("sendContactMessage", () => {
       const log = vi.spyOn(console, "error").mockImplementation(() => {});
       captura.fallo = new Error("535 5.7.8 Username and Password not accepted");
 
-      const resultado = await sendContactMessage(VALIDO, { locale: "es" });
+      const resultado = await sendContactMessage(VALIDO, {
+        locale: "es",
+        sospechas: [],
+      });
 
       expect(resultado).toEqual({ ok: false, reason: "smtp" });
       expect(resultado).not.toHaveProperty("message");

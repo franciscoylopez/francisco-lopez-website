@@ -4,7 +4,7 @@ import {
   HONEYPOT_FIELD,
   INITIAL_STATE,
   MIN_FILL_MS,
-  TIMESTAMP_FIELD,
+  ELAPSED_FIELD,
   cuentaComoEnvio,
 } from "@/lib/contact-form";
 import type { SendResult } from "@/lib/mailer";
@@ -17,6 +17,11 @@ import type { SendResult } from "@/lib/mailer";
 const entorno = vi.hoisted(() => ({
   ip: "203.0.113.1",
   enviar: vi.fn<() => Promise<SendResult>>(),
+  botid: vi.fn<() => Promise<{ isBot: boolean }>>(),
+}));
+
+vi.mock("botid/server", () => ({
+  checkBotId: entorno.botid,
 }));
 
 vi.mock("next/headers", () => ({
@@ -30,12 +35,12 @@ vi.mock("@/lib/mailer", () => ({
 const { submitContact } = await import("@/app/[lang]/contacto/actions");
 
 /**
- * Un envío como el que manda el navegador. El sello se pone con la antigüedad
- * que pida cada caso; `null` es «sin sello», que es lo que llega sin JavaScript.
+ * Un envío como el que manda el navegador: la duración que pida cada caso;
+ * `null` es «sin duración», que es lo que llega sin JavaScript.
  */
 function envio(
   parche: Partial<Record<string, string>> = {},
-  opciones: { antiguedadMs?: number | null } = {},
+  opciones: { transcurridoMs?: number | null } = {},
 ): FormData {
   const data = new FormData();
   data.set("nombre", "Marta Ruiz");
@@ -43,9 +48,9 @@ function envio(
   data.set("mensaje", "Os escribo por la oferta de Product Manager.");
   data.set("lang", "es");
 
-  const { antiguedadMs = MIN_FILL_MS + 1_000 } = opciones;
-  if (antiguedadMs !== null) {
-    data.set(TIMESTAMP_FIELD, String(Date.now() - antiguedadMs));
+  const { transcurridoMs = MIN_FILL_MS + 1_000 } = opciones;
+  if (transcurridoMs !== null) {
+    data.set(ELAPSED_FIELD, String(transcurridoMs));
   }
 
   for (const [campo, valor] of Object.entries(parche)) {
@@ -62,6 +67,8 @@ let sufijo = 0;
 beforeEach(() => {
   entorno.enviar.mockClear();
   entorno.enviar.mockResolvedValue({ ok: true });
+  entorno.botid.mockReset();
+  entorno.botid.mockResolvedValue({ isBot: false });
   entorno.ip = `198.51.100.${(sufijo += 1)}`;
 });
 
@@ -75,7 +82,7 @@ describe("submitContact", () => {
         email: "marta@example.com",
         mensaje: "Os escribo por la oferta de Product Manager.",
       },
-      { locale: "es" },
+      { locale: "es", sospechas: [] },
     );
   });
 
@@ -113,7 +120,7 @@ describe("submitContact", () => {
 
     it("un envío más rápido de lo que se tarda en leer se calla igual", async () => {
       await expect(
-        enviar(envio({}, { antiguedadMs: MIN_FILL_MS - 500 })),
+        enviar(envio({}, { transcurridoMs: MIN_FILL_MS - 500 })),
       ).resolves.toEqual({ status: "sent", contabiliza: false });
       expect(entorno.enviar).not.toHaveBeenCalled();
     });
@@ -123,18 +130,48 @@ describe("submitContact", () => {
     // pantalla de éxito sin que se enviara nada. El que caza bots es el suelo.
     it("una pestaña abierta desde ayer SÍ envía: el filtro solo juzga por abajo", async () => {
       await expect(
-        enviar(envio({}, { antiguedadMs: 24 * 60 * 60 * 1_000 })),
+        enviar(envio({}, { transcurridoMs: 24 * 60 * 60 * 1_000 })),
       ).resolves.toEqual({ status: "sent" });
       expect(entorno.enviar).toHaveBeenCalledTimes(1);
     });
 
+    // La regresión de P74.593: hasta aquí el cliente mandaba la HORA de montaje
+    // y la acción la restaba de su propio reloj. Un dispositivo 16 s adelantado
+    // perdió dos envíos en la preview, con la pantalla de éxito delante. Ahora
+    // el reloj del servidor no interviene: se mueve una semana y da igual.
     it.each([
-      ["sin sello, que es lo que llega sin JavaScript", null],
-      ["con un sello que no es un número", "mañana"],
-      ["con un sello a cero", "0"],
-    ])("no juzga %s", async (_caso, sello) => {
-      const data = envio({}, { antiguedadMs: null });
-      if (typeof sello === "string") data.set(TIMESTAMP_FIELD, sello);
+      ["una semana atrasado", -7 * 24 * 60 * 60 * 1_000],
+      ["una semana adelantado", 7 * 24 * 60 * 60 * 1_000],
+    ])(
+      "el reloj del servidor no decide: con él %s, una persona envía",
+      async (_caso, desfase) => {
+        const ahora = Date.now();
+        const reloj = vi.spyOn(Date, "now").mockReturnValue(ahora + desfase);
+
+        await expect(
+          enviar(envio({}, { transcurridoMs: MIN_FILL_MS + 1_000 })),
+        ).resolves.toEqual({ status: "sent" });
+        expect(entorno.enviar).toHaveBeenCalledTimes(1);
+        reloj.mockRestore();
+      },
+    );
+
+    it("una duración de cero es instantánea, y se calla", async () => {
+      await expect(enviar(envio({}, { transcurridoMs: 0 }))).resolves.toEqual({
+        status: "sent",
+        contabiliza: false,
+      });
+      expect(entorno.enviar).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["sin duración, que es lo que llega sin JavaScript", null],
+      ["con una duración vacía", ""],
+      ["con una duración que no es un número", "mañana"],
+      ["con una duración negativa", "-500"],
+    ])("no juzga %s", async (_caso, duracion) => {
+      const data = envio({}, { transcurridoMs: null });
+      if (typeof duracion === "string") data.set(ELAPSED_FIELD, duracion);
 
       await expect(enviar(data)).resolves.toEqual({ status: "sent" });
       expect(entorno.enviar).toHaveBeenCalledTimes(1);
@@ -150,7 +187,7 @@ describe("submitContact", () => {
     it("los dos filtros que callan devuelven contabiliza: false", async () => {
       const trampa = await enviar(envio({ [HONEYPOT_FIELD]: "Acme S.L." }));
       const rapido = await enviar(
-        envio({}, { antiguedadMs: MIN_FILL_MS - 500 }),
+        envio({}, { transcurridoMs: MIN_FILL_MS - 500 }),
       );
 
       expect(cuentaComoEnvio(trampa)).toBe(false);
@@ -210,11 +247,69 @@ describe("submitContact", () => {
     });
   });
 
+  // P74.591: el spam que pasa las dos capas que callan. Se marca y no cuenta,
+  // pero LLEGA: un falso positivo aquí es un contacto de verdad.
+  describe("las señales de spam", () => {
+    it("un envío con señales llega marcado y no cuenta en la métrica", async () => {
+      const estado = await enviar(
+        envio({
+          email: "hello@ultraleadgeneration.com",
+          mensaje:
+            "Hey team, I wrote this using the contact form on your website. Opt out here: https://ultraleadgeneration.com/unsubscribe.aspx?d=franciscolopez.es",
+        }),
+      );
+
+      expect(estado).toEqual({ status: "sent", contabiliza: false });
+      expect(cuentaComoEnvio(estado)).toBe(false);
+      expect(entorno.enviar).toHaveBeenCalledTimes(1);
+      expect(entorno.enviar).toHaveBeenCalledWith(expect.anything(), {
+        locale: "es",
+        sospechas: ["baja", "dominio-rastreado", "remitente-leadgen"],
+      });
+    });
+
+    // P74.592. Sin JavaScript no hay cabecera de BotID y el veredicto sale
+    // «bot» siendo una persona: por eso marca y no descarta.
+    it("un veredicto de bot de BotID marca, no descarta", async () => {
+      entorno.botid.mockResolvedValue({ isBot: true });
+      const estado = await enviar(envio());
+
+      expect(estado).toEqual({ status: "sent", contabiliza: false });
+      expect(entorno.enviar).toHaveBeenCalledWith(expect.anything(), {
+        locale: "es",
+        sospechas: ["botid"],
+      });
+    });
+
+    it("si BotID no puede juzgar (fuera de Vercel), el envío sigue y cuenta", async () => {
+      entorno.botid.mockRejectedValue(
+        new Error("VERCEL_OIDC_TOKEN is not set"),
+      );
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      await expect(enviar(envio())).resolves.toEqual({ status: "sent" });
+      expect(entorno.enviar).toHaveBeenCalledTimes(1);
+      expect(error).toHaveBeenCalledWith(
+        "[contacto] BotID no ha juzgado este envío:",
+        expect.any(Error),
+      );
+      error.mockRestore();
+    });
+
+    it("si el correo marcado no sale, la persona lo sabe igual", async () => {
+      entorno.enviar.mockResolvedValue({ ok: false, reason: "smtp" });
+      await expect(
+        enviar(envio({ mensaje: "Hello, unsubscribe below please." })),
+      ).resolves.toEqual({ status: "failed", reason: "server" });
+    });
+  });
+
   describe("el idioma del correo", () => {
     it("viaja el del formulario", async () => {
       await enviar(envio({ lang: "en" }));
       expect(entorno.enviar).toHaveBeenCalledWith(expect.anything(), {
         locale: "en",
+        sospechas: [],
       });
     });
 
@@ -224,6 +319,7 @@ describe("submitContact", () => {
         await enviar(envio({ lang }));
         expect(entorno.enviar).toHaveBeenCalledWith(expect.anything(), {
           locale: "es",
+          sospechas: [],
         });
       },
     );

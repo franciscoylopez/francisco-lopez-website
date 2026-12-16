@@ -264,6 +264,8 @@
 - D220 · El sistema de líneas sube a regla y a sección: el Design System seguía publicando el filete viejo
 - D221 · El punto de la firma deja de caer y se registra: el único gesto que llegaba desde fuera de su sitio
 - D222 · Una experiencia puede estar «en preparación»: tarjeta en el índice sin página, sin bullets
+- D223 · El spam que pasa las tres capas de D95 se MARCA, no se descarta: señales de contenido y BotID
+- D224 · El filtro de velocidad mide una DURACIÓN del navegador, no la resta de dos relojes
 <!-- FIN ÍNDICE -->
 
 ## D1 (superado en V2+) · El diseño se traduce, no se copia — 2026-07-24
@@ -14275,3 +14277,58 @@ El CLI de Qlty, que la action instala en su última versión, empezó a escapar 
 `app/[lang]/…` llegó como `app/%5Blang%5D/…`. El trinquete vio dos hallazgos desaparecer y dos nacer
 con la misma magnitud, y habría tumbado cualquier PR. La clave tiene que ser la ruta, no su
 codificación.
+
+---
+
+## D223 · El spam que pasa las tres capas de D95 se MARCA, no se descarta: señales de contenido y BotID — 2026-12-16
+
+**El hallazgo.** Entre septiembre y diciembre de 2026 llegaron 29 envíos, todos de venta en frío y
+ninguno un contacto. Pasaban el campo trampa y el suelo de 3 s porque no los manda un bot que
+postea: los rellena un navegador real, al ritmo de una persona. Son dos familias: una **red de
+captación de clientes** con plantilla fija, dominios que rotan (`*leadgen*`) y un enlace de baja con
+nuestro dominio como parámetro, y **mensajes personalizados con IA**, que citan el titular del sitio
+y no repiten ninguna frase. Y todos contaban como `contact_submit`: **la primaria del PRD §7 estaba
+inflada.**
+
+**Decisión: dos capas nuevas que MARCAN.** Un envío sospechoso llega con `[spam?]` delante del
+asunto y el porqué en el cuerpo, y devuelve `contabiliza: false`, así que no suma en la métrica. No
+se descarta: un falso positivo sería un reclutador que no llega, que es justo lo que el sitio existe
+para conseguir. Pasar a descartar se decide con datos, no ahora.
+
+- **`lib/spam.ts`, por contenido.** Cinco señales fuertes sacadas de la bandeja real (baja, dominio
+  rastreado, remitente *leadgen*, venta de enlaces, URL en el nombre), con tests que usan los textos
+  de verdad y los de un reclutador como casos que no pueden caer. Caza la primera familia.
+- **Vercel BotID, por cómo se envió** (modo Basic, el gratuito de Hobby). Caza la segunda. El
+  cliente se inicia en `lib/botid-client.ts`, que solo importa el formulario, y no en
+  `instrumentation-client.ts`: protegería las catorce páginas para defender una. Su script es del
+  mismo origen y se pide al enviar, así que la CSP no cambia.
+
+**Por qué BotID también marca y no descarta.** Quien envía sin JavaScript no lleva su cabecera y el
+veredicto sale «bot», y D95 promete que el formulario funciona sin JS. Fuera de Vercel
+`checkBotId()` lanza, y entonces no aporta señal y lo dice en el log: una capa que marca no puede
+tumbar un envío por no estar disponible.
+
+**Lo que cambia fuera del código.** `/cookies` decía que «la única empresa que interviene es
+Google»; ahora nombra a Vercel y su base legal (interés legítimo, 6.1.f). D95 sigue en pie: sigue
+sin haber CAPTCHA.
+
+**Cómo se sabe si funciona:** contar en la bandeja, dentro de unas semanas, cuántos `[spam?]`
+llegan, por qué señal, y si alguno era legítimo.
+
+---
+
+## D224 · El filtro de velocidad mide una DURACIÓN del navegador, no la resta de dos relojes — 2026-12-16
+
+**El fallo, que venía de D95.** El cliente mandaba la hora de montaje y la acción la restaba de la
+hora del servidor. Son dos relojes distintos: un dispositivo adelantado le parecía al servidor más
+rápido de lo que era, y con minutos de desfase **todos sus envíos se callaban, con la pantalla de
+éxito delante**. Se vio verificando D223 en la preview: esta máquina iba 15-16 s por delante de
+Vercel (cabecera `Date`, tres medidas) y dos envíos de prueba desaparecieron sin error.
+
+**Decisión.** El navegador mide de principio a fin y manda la duración (`ELAPSED_FIELD`), con
+`performance.now()`, que es monotónico: ni un ajuste del reloj a mitad de escribir la mueve. La
+acción solo la compara con `MIN_FILL_MS` en `demasiadoRapido()`, con tests, y su propio reloj ya
+no interviene. Un bot puede falsear la duración, como antes falseaba la hora: no se pierde defensa.
+
+**Lo que no cambia:** sin JavaScript no hay duración y no se juzga (D95), y el filtro solo juzga
+por abajo (P68.48). Es el mismo defecto que P68.48 quitó por arriba, que volvía por abajo.

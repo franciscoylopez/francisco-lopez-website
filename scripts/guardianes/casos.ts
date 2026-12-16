@@ -548,6 +548,19 @@ export const CASOS: Caso[] = [
       ),
   },
   {
+    guardian: "test",
+    rotura: "el spam marcado vuelve a contar en la métrica primaria",
+    // P74.591: 29 envíos de venta en frío contaban como `contact_submit` y
+    // tenían la primaria inflada. Las señales de `lib/spam.ts` marcan el correo
+    // y le quitan el voto; si la acción olvida lo segundo, vuelve a inflarse.
+    archivo: "app/[lang]/contacto/actions.ts",
+    mutar: (o) =>
+      o.replace(
+        '? { status: "sent", contabiliza: false }',
+        '? { status: "sent" }',
+      ),
+  },
+  {
     guardian: "check:accesibilidad",
     rotura:
       "cambia una fuente que /accesibilidad describe y su bloque no se revisa",

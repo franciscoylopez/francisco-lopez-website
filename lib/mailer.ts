@@ -56,7 +56,11 @@ export type SendResult = { ok: true } | { ok: false; reason: string };
 
 export async function sendContactMessage(
   values: ContactValues,
-  meta: { locale: string },
+  meta: {
+    locale: string;
+    /** Por qué parece spam (`lib/spam.ts`). Vacío = llega como siempre. */
+    sospechas: readonly string[];
+  },
 ): Promise<SendResult> {
   const creds = credentials();
   if (!creds) {
@@ -92,11 +96,16 @@ export async function sendContactMessage(
       // visitante iba incluso PRIMERO. Pasándolo como objeto, nodemailer
       // entrecomilla y queda una sola dirección. Medido con nodemailer.
       replyTo: { name: nombre, address: replyTo },
-      subject: `Contacto web · ${nombre}`,
+      // El marcador va DELANTE: es lo que se lee en la bandeja sin abrir el
+      // correo, y lo que un filtro de Gmail puede usar si algún día hace falta.
+      subject: `${meta.sospechas.length > 0 ? "[spam?] " : ""}Contacto web · ${nombre}`,
       text: [
         `Nombre:  ${values.nombre}`,
         `Correo:  ${values.email}`,
         `Idioma:  ${meta.locale}`,
+        ...(meta.sospechas.length > 0
+          ? [`Sospecha: ${meta.sospechas.join(", ")}`]
+          : []),
         "",
         values.mensaje,
       ].join("\n"),

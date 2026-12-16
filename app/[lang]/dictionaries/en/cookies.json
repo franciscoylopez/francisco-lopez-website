@@ -25,7 +25,7 @@
     },
     {
       "heading": "Who else sees it",
-      "body": "Nobody else reads your message. The only company involved is Google, which hosts the mailbox (Gmail) and acts as processor. That means an international transfer of data to the United States, covered by the EU to US Data Privacy Framework, which Google has joined. I don't pass your data to anyone for commercial purposes."
+      "body": "Nobody else reads your message. Google hosts the mailbox (Gmail) and acts as processor. That means an international transfer of data to the United States, covered by the EU to US Data Privacy Framework, which Google has joined. When you send, Vercel, which hosts this site, also steps in: it checks that a person is sending and not a program, using technical signals from your browser and never the content of your message. That is what stops spam, and its legal basis is my legitimate interest in protecting the form (Article 6.1.f GDPR). I don't pass your data to anyone for commercial purposes."
     },
     {
       "heading": "How long I keep it",

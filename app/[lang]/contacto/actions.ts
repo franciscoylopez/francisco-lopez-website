@@ -1,11 +1,12 @@
 "use server";
 
+import { checkBotId } from "botid/server";
 import { headers } from "next/headers";
 
 import {
   HONEYPOT_FIELD,
-  MIN_FILL_MS,
-  TIMESTAMP_FIELD,
+  ELAPSED_FIELD,
+  demasiadoRapido,
   type ContactState,
   type ContactValues,
   hasErrors,
@@ -15,6 +16,7 @@ import {
 import { sendContactMessage } from "@/lib/mailer";
 import { isLocale, defaultLocale } from "@/lib/i18n/config";
 import { creaLimitador } from "@/lib/rate-limit";
+import { senalesDeSpam } from "@/lib/spam";
 
 // El envío del formulario, como Server Action (P67).
 //
@@ -50,6 +52,22 @@ async function clientKey(): Promise<string> {
   return forwarded?.split(",")[0]?.trim() || h.get("x-real-ip") || "anon";
 }
 
+/**
+ * El veredicto de BotID, o `false` si no lo hay. `checkBotId()` lanza fuera de
+ * Vercel (sin token OIDC, como bajo `next start`), y una capa que MARCA no puede
+ * tumbar un envío por no estar disponible: sin veredicto, el envío sigue y se
+ * dice en el log, que es lo que distingue «no hay bots» de «BotID no juzga».
+ */
+async function esBot(): Promise<boolean> {
+  try {
+    const { isBot } = await checkBotId();
+    return isBot;
+  } catch (error) {
+    console.error("[contacto] BotID no ha juzgado este envío:", error);
+    return false;
+  }
+}
+
 function field(data: FormData, name: string): string {
   const value = data.get(name);
   return typeof value === "string" ? value : "";
@@ -69,8 +87,10 @@ export async function submitContact(
   if (field(data, HONEYPOT_FIELD).trim())
     return { status: "sent", contabiliza: false };
 
-  // 2. El filtro de velocidad, con el mismo silencio. El sello lo pone el
-  //    cliente al montar; si no hay JS no hay sello, y entonces no se juzga.
+  // 2. El filtro de velocidad, con el mismo silencio. El cliente manda cuánto
+  //    tardó, medido con SU reloj de principio a fin; aquí no se mira la hora
+  //    del servidor, que es lo que callaba a los relojes adelantados (P74.593).
+  //    Si no hay JS no hay duración, y entonces no se juzga.
   //
   //    SOLO JUZGA POR ABAJO, y el silencio depende de eso. Aquí hubo también un
   //    tope de 12 h, y con él quien dejaba la pestaña abierta y enviaba al día
@@ -79,8 +99,7 @@ export async function submitContact(
   //    cae por arriba es una persona y la confirmación era mentira, sobre la
   //    métrica primaria del PRD §7 además. El tope tampoco defendía de nadie: el
   //    que caza bots es el suelo (P68.48, 2026-08-23).
-  const stamp = Number(field(data, TIMESTAMP_FIELD));
-  if (Number.isFinite(stamp) && stamp > 0 && Date.now() - stamp < MIN_FILL_MS) {
+  if (demasiadoRapido(field(data, ELAPSED_FIELD))) {
     return { status: "sent", contabiliza: false };
   }
 
@@ -98,12 +117,38 @@ export async function submitContact(
     return { status: "failed", reason: "rate" };
   }
 
+  // 4. Las señales de spam (P74.591). MARCAN, no descartan: el correo llega con
+  //    `[spam?]` en el asunto y el envío no cuenta en la métrica primaria. Un
+  //    falso positivo aquí sería un contacto de verdad, así que se pierde la
+  //    métrica de ese envío, nunca el envío. Las reglas, en `lib/spam.ts`.
+  //
+  //    Y BotID (P74.592), que no mira QUÉ dice el mensaje sino CÓMO se envió:
+  //    es lo que caza el mensaje personalizado con IA, que no repite ninguna
+  //    frase. También marca y no descarta, porque quien envía sin JavaScript
+  //    no lleva su cabecera y el veredicto sale «bot» siendo una persona.
+  const sospechas: string[] = senalesDeSpam(values);
+  if (await esBot()) sospechas.push("botid");
+
   const lang = field(data, "lang");
   const result = await sendContactMessage(values, {
     locale: isLocale(lang) ? lang : defaultLocale,
+    sospechas,
   });
 
-  return result.ok
-    ? { status: "sent" }
-    : { status: "failed", reason: "server" };
+  return trasEnviar(result.ok, sospechas);
+}
+
+/**
+ * Qué ve el visitante y qué cuenta la analítica, una vez decidido el envío. Si
+ * el correo no sale, la persona lo sabe, sospechosa o no; si sale marcado, la
+ * pantalla es la misma y lo único que cambia es que no suma en la primaria.
+ */
+function trasEnviar(
+  enviado: boolean,
+  sospechas: readonly string[],
+): ContactState {
+  if (!enviado) return { status: "failed", reason: "server" };
+  return sospechas.length > 0
+    ? { status: "sent", contabiliza: false }
+    : { status: "sent" };
 }
